@@ -1,0 +1,175 @@
+# Microsoft-Decision-1.1 を Foundry の OpenAPI ツールから呼ぶための定義（ハンズオン用）
+# 講師が2か所を書き換えてから配る:
+#   1) servers.url の REPLACE-ME → Decision 1.1 を配備した Foundry リソース名（プロジェクトのエンドポイントではない）
+#   2) DecisionRequest.properties.model.enum の REPLACE_WITH_DEPLOYMENT_NAME → Decision 1.1 の配備名（例: trading-decision-11）
+# 認証はスキーマの外（OpenAPI ツールの接続）で設定する。プロジェクトのマネージド ID、audience は https://cognitiveservices.azure.com
+# 元にしたもの: decision1/openapi.systemone.yaml（このリポジトリ）
+openapi: 3.0.3
+info:
+  title: Microsoft Decision 1.1
+  version: "1.1"
+  description: >-
+    契約1件分の事実（state）と固定の問い（questions）を送り、文章ではなく型付きの判定と確率を受け取る。
+    model には基盤モデル名ではなく配備名を入れる。
+servers:
+  - url: https://REPLACE-ME.services.ai.azure.com/providers/microsoft/v1
+paths:
+  /systemone:
+    post:
+      operationId: decide
+      summary: 1件の状況について、複数の問い（score / choice / noul）にまとめて判定を返す
+      description: >-
+        1回の呼び出しで扱うのは1件のシグナル（契約1件）だけ。
+        state には事実を JSON にして文字列で渡す。questions は渡された定義を変えずに使う。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DecisionRequest"
+      responses:
+        "200":
+          description: 問いの名前をキーにした answers と、model、usage が返る。
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                properties:
+                  model:
+                    type: string
+                    description: 応答した基盤モデルの名前。配備名とは違うことがある。
+                  answers:
+                    type: object
+                    description: 問いの名前をキーにした回答。
+                    additionalProperties:
+                      $ref: "#/components/schemas/DecisionAnswer"
+                  usage:
+                    type: object
+                    additionalProperties: true
+        "400":
+          description: 入力の形（state、questions、type、criteria）を確認する。
+        "401":
+          description: 認証を確認する。
+        "403":
+          description: プロジェクトのマネージド ID の権限を確認する。
+        "404":
+          description: リソースのエンドポイントとパスを確認する。
+        "422":
+          description: 配備名と問いの定義を確認する。
+        "429":
+          description: レート制限。その場で再送せず、講師に知らせる。
+components:
+  schemas:
+    DecisionAnswer:
+      type: object
+      additionalProperties: true
+      properties:
+        type:
+          type: string
+        score:
+          type: number
+          description: score の問いの答え。段階の添字（0 始まり）を確率で重み付けした平均。
+        choice:
+          type: string
+          description: choice の問いで選ばれた選択肢のキー。
+        noul:
+          type: number
+          minimum: 0
+          maximum: 1
+          description: noul の問いで「はい」である確率。
+        confidence:
+          type: number
+          minimum: 0
+          maximum: 1
+        probabilities:
+          type: object
+          description: 選択肢または段階ごとの確率。
+          additionalProperties:
+            type: number
+            minimum: 0
+            maximum: 1
+        legend:
+          type: object
+          additionalProperties:
+            type: string
+    DecisionRequest:
+      type: object
+      required: [model, state, questions]
+      additionalProperties: false
+      properties:
+        model:
+          type: string
+          description: Decision 1.1 の配備名。
+          enum: [REPLACE_WITH_DEPLOYMENT_NAME]
+        state:
+          type: string
+          minLength: 1
+          description: シグナル1件と、その契約について分かっている事実・規程の抜粋・未確認事項を JSON にした文字列。
+        questions:
+          type: object
+          minProperties: 1
+          description: 問いの名前をキーにした定義。渡された定義を変えずに使う。
+          additionalProperties:
+            oneOf:
+              - $ref: "#/components/schemas/NoulQuestion"
+              - $ref: "#/components/schemas/ChoiceQuestion"
+              - $ref: "#/components/schemas/ScoreQuestion"
+    NoulQuestion:
+      type: object
+      required: [type, instructions]
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum: [noul]
+        instructions:
+          type: string
+          minLength: 1
+        criteria:
+          type: object
+          required: ["true", "false"]
+          additionalProperties: false
+          properties:
+            "true":
+              type: string
+              minLength: 1
+            "false":
+              type: string
+              minLength: 1
+    ChoiceQuestion:
+      type: object
+      required: [type, instructions, criteria]
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum: [choice]
+        instructions:
+          type: string
+          minLength: 1
+        criteria:
+          type: object
+          minProperties: 2
+          additionalProperties:
+            type: string
+            minLength: 1
+    ScoreQuestion:
+      type: object
+      required: [type, instructions, criteria]
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum: [score]
+        instructions:
+          type: string
+          minLength: 1
+        criteria:
+          type: array
+          minItems: 2
+          uniqueItems: true
+          description: 低い段階から高い段階の順。
+          items:
+            type: string
+            minLength: 1

@@ -16,7 +16,7 @@ c-nova/FabricOntology_Trading のオントロジーと公開 Data Agent を材�
 | [06_rehearsal-record.md](06_rehearsal-record.md) | 事前確認の記録用紙。回ごとにコピーして使う | 講師 |
 | [assets/signals_inbox.csv](assets/signals_inbox.csv) | Lab 3 で添付する架空のシグナル 10 件 | 参加者 |
 | [assets/skills/contract-signal-triage/SKILL.md](assets/skills/contract-signal-triage/SKILL.md) | トリアージの手順、規程の当てはめ方、判定の問い、仕分けのルール、架空規程の要点をまとめたスキル | 参加者 |
-| [assets/triage_questions.json](assets/triage_questions.json) | Decision 1.1 に渡す判定の問い（5 問）。スキルと手順書の付録 A-2 に同じものが入っている | 講師 |
+| [assets/triage_questions.json](assets/triage_questions.json) | Decision 1.1 に渡す判定の問い（5 問）。スキルと手順書の Lab 2（2-2〜2-4）に同じものが入っている | 講師 |
 | [assets/decision11_openapi.yaml](assets/decision11_openapi.yaml) | Decision 1.1 を呼ぶ OpenAPI 定義。リソース名と配備名の 2 か所を書き換えて使う | 講師 |
 | [assets/instructions_lab1.txt](assets/instructions_lab1.txt) / [assets/instructions_lab3.txt](assets/instructions_lab3.txt) | エージェントの指示文（Lab 1 用と Lab 3 用） | 参加者 |
 

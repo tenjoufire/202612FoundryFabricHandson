@@ -61,7 +61,6 @@ flowchart LR
 
 ## 質問文と想定回答の見方
 
-- 質問には ID を振ってあります（Q1-1 など）。講師の説明でも同じ ID を使います
 - 回答の確認ポイントは 2 種類あります
   - **決まっているもの**: Fabric の数値と ID、規程の条番号、期限の時刻です。想定回答と一致するかを見ます
   - **揺れるもの**: Decision の判定値と仕分け先の「箱」（最優先・人が確認・今週中・様子見）です。確率は実行ごとに少し動くため、判定の向きや許容範囲に入っているかを見ます
@@ -93,8 +92,10 @@ flowchart LR
 
 ### 0-3 配布物
 
-- `signals_inbox.csv`（シグナル 10 件）と `SKILL.md`（Lab 3 で使うスキルの原本）を手元の PC に保存しておきます
-- Lab 3 の指示文は `instructions_lab3.txt` か付録 A-3 にあります。ほかの貼り付け用の文も、この手順書の付録にまとめてあります
+配布ファイルは [`assets`](assets) フォルダ内にあります。ファイル名のリンクから開けます。
+
+- [`signals_inbox.csv`](assets/signals_inbox.csv)（シグナル 10 件）と [`SKILL.md`](assets/skills/contract-signal-triage/SKILL.md)（Lab 3 で使うスキルの原本、[`assets/skills/contract-signal-triage/`](assets/skills/contract-signal-triage) 内）を手元の PC に保存しておきます
+- Lab 3 の指示文は [`instructions_lab3.txt`](assets/instructions_lab3.txt) か付録 A-3 にあります。ほかの貼り付け用の文も、この手順書の付録にまとめてあります
 
 ### 0-4 約束ごと
 
@@ -308,7 +309,7 @@ Microsoft-Decision-1.1 は、文章を生成せず、定義した問いに対す
 
 ### 3-1 スキルを作る
 
-スキルは、業務の手順やルールをエージェント本体の指示文から切り出し、版管理して使い回せるようにする仕組みです。ここでは配布された `SKILL.md` の内容を使い、「シグナルの仕分け手順」「架空の社内規程の要点」「規程の当てはめ方」を自分のスキルとして登録します。
+スキルは、業務の手順やルールをエージェント本体の指示文から切り出し、版管理して使い回せるようにする仕組みです。ここでは配布された [`SKILL.md`](assets/skills/contract-signal-triage/SKILL.md) の内容を使い、「シグナルの仕分け手順」「架空の社内規程の要点」「規程の当てはめ方」を自分のスキルとして登録します。
 
 1. 左のメニューの **Tools** から **Skills (Preview)** を開きます
 2. **New skill** の **Create skill** を選びます
@@ -318,7 +319,7 @@ Microsoft-Decision-1.1 は、文章を生成せず、定義した問いに対す
 |---|---|
 | 名前 | `contract-signal-triage-<yourname>`（英小文字・数字・ハイフンだけ） |
 | 説明 | 契約に関するシグナルを、Fabric の事実と架空の社内規程に照らして Decision 1.1 で判定し、最優先・人が確認・今週中・様子見に仕分ける手順 |
-| 指示 | `SKILL.md` の、2 つ目の `---` より下を全部（原文のまま編集しない） |
+| 指示 | [`SKILL.md`](assets/skills/contract-signal-triage/SKILL.md) の、2 つ目の `---` より下を全部（原文のまま編集しない） |
 
 > 作成すると、スキルの最初の版（版 1）ができます。版はあとから書き換えられません。スキルの中には Decision 1.1 に渡す固定の「判定の問い（questions）」や規程の抜粋が入っているため、本文を一字も変えずに貼り付けてください。
 
@@ -340,11 +341,11 @@ Microsoft-Decision-1.1 は、文章を生成せず、定義した問いに対す
 
 ### 3-3 指示文を差し替える
 
-**Instructions** の内容をすべて消し、`instructions_lab3.txt` か付録 A-3 の「指示文 v3」の全文に置き換えます。書き換えるのは、文中の `contract-signal-triage-<yourname>` を 3-1 で作った自分のスキル名にする箇所だけです（ほかの文言は変えません）。**Save and start new chat** を押し、保存が終わって新しいチャットが開くのを待ちます。
+**Instructions** の内容をすべて消し、[`instructions_lab3.txt`](assets/instructions_lab3.txt) か付録 A-3 の「指示文 v3」の全文に置き換えます。書き換えるのは、文中の `contract-signal-triage-<yourname>` を 3-1 で作った自分のスキル名にする箇所だけです（ほかの文言は変えません）。**Save and start new chat** を押し、保存が終わって新しいチャットが開くのを待ちます。
 
 ### 3-4 シグナルを渡して仕分けさせる
 
-1. 新しいチャットの入力欄から、配布された `signals_inbox.csv` を添付します（CSV は編集しません）
+1. 新しいチャットの入力欄から、配布された [`signals_inbox.csv`](assets/signals_inbox.csv) を添付します（CSV は編集しません）
 2. 次の文を送ります
 
 **Q3-1**
@@ -835,14 +836,14 @@ state:
 1. プロジェクトの **Build** の **Tools** で、**Custom** の **OpenAPI** を開きます
 2. **Name** に `decision_<yourname>`、**Description** に「シグナル1件の state と固定の問いを Microsoft-Decision-1.1 に送り、型付きの判定と確率を受け取る」と入力します
 3. **Authentication method** で **Managed identity** を選び、**Connection** は講師が指定した既存の接続を選びます（新規作成はしません）
-4. スキーマ欄に、講師が配った `decision11_openapi.yaml`（ホスト名と配備名を記入済み）の全文を貼り付けます
+4. スキーマ欄に、講師が配った [`decision11_openapi.yaml`](assets/decision11_openapi.yaml)（ホスト名と配備名を記入済み）の全文を貼り付けます
 5. **Create tool** を押して作成し、エージェント画面の **Tools** の **Add** からこのツールを追加します
 
 ---
 
 ## 付録 C スキルの中身
 
-配布された `SKILL.md` を開きます。先頭の `---` で囲まれた部分（name と description）はポータルの「名前」と「説明」欄に対応しており、2 つ目の `---` より下の本文を「指示」欄に貼り付けます。
+配布された [`SKILL.md`](assets/skills/contract-signal-triage/SKILL.md) を開きます。先頭の `---` で囲まれた部分（name と description）はポータルの「名前」と「説明」欄に対応しており、2 つ目の `---` より下の本文を「指示」欄に貼り付けます。
 
 中身の構成
 - 手順（シグナルを読む → Fabric にまとめて 1 回聞く → state を作る → シグナルごとに decide を呼ぶ → 仕分ける → 出力）
